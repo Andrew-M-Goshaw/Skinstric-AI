@@ -15,54 +15,6 @@ type Attribute = keyof DemographicResults;
 
 const attributes: Attribute[] = ["race", "age", "gender"];
 
-// Replace with the exact URL from your API instructions.
-const LEVEL_2_ENDPOINT =
-  "https://us-central1-api-skinstric-ai.cloudfunctions.net/skinstricPhaseTwo";
-
-const response = await fetch(LEVEL_2_ENDPOINT, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    message:
-      "SUCCESS: You hit the Level 2 API. Image is a valid Base64 String.",
-    data: {
-      race: {
-        black: 0.11956584717786628,
-        white: 0.1280179046276461,
-        "southeast asian": 0.06297961651829671,
-        "south asian": 0.1425984353728242,
-        "latino hispanic": 0.0619650872094126,
-        "east asian": 0.2525825951799374,
-        "middle eastern": 0.23229411391401664,
-      },
-      age: {
-        "20-29": 0.031678993030692736,
-        "30-39": 0.14951751927400894,
-        "40-49": 0.21423285073736906,
-        "10-19": 0.060884420054723574,
-        "50-59": 0.14185781411091578,
-        "3-9": 0.11754071465957916,
-        "60-69": 0.0640062076182385,
-        "70+": 0.10014548458462194,
-        "0-2": 0.12013599592985022,
-      },
-      gender: {
-        male: 0.520499217733165,
-        female: 0.47950078226683496,
-      },
-    },
-  }),
-});
-
-if (!response.ok) {
-  throw new Error(`Level 2 request failed: ${response.status}`);
-}
-
-const data = await response.json();
-// Use `data` to update your results/state.
-
 function formatPercent(value: number): string {
   return `${(value * 100).toFixed(2)}%`;
 }
@@ -230,13 +182,13 @@ export default function DemographicsPage() {
         {/* Confidence graphic */}
         <div className="relative flex min-h-[360px] items-center justify-center border-t border-black bg-[#f2f2f4] p-6 sm:min-h-[500px]">
           <h2 className="absolute left-6 top-6 text-3xl font-light capitalize sm:text-5xl">
-            {selected.race ?? "No prediction"}
+            {selectedLabel ?? "No prediction"}
           </h2>
 
           <div
             role="img"
             aria-label={`${formatPercent(confidence)} confidence for ${
-              selected.race ?? "the top race prediction"
+              selectedLabel ?? "the top race prediction"
             }`}
             className="grid size-64 place-items-center rounded-full p-[10px] sm:size-80 lg:size-[min(55vw,42rem)]"
             style={{
@@ -256,13 +208,13 @@ export default function DemographicsPage() {
         {/* Clickable prediction list */}
         <div className="border-t border-black bg-[#f2f2f4]">
           <div className="flex justify-between px-5 py-5 text-sm sm:text-base">
-            <h2>RACE</h2>
+            <h2>{activeAttribute.toUpperCase()}</h2>
             <span>A.I. CONFIDENCE</span>
           </div>
 
           <ul>
-            {getSortedPredictions(results.race).map(([label, score]) => {
-              const isSelected = selected.race === label;
+            {getSortedPredictions(scores).map(([label, score]) => {
+              const isSelected = selectedLabel === label;
 
               return (
                 <li key={label}>
@@ -272,7 +224,7 @@ export default function DemographicsPage() {
                     onClick={() =>
                       setSelected((current) => ({
                         ...current,
-                        race: label,
+                        [activeAttribute]: label,
                       }))
                     }
                     className={`flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:py-5 ${
