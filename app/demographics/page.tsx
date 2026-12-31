@@ -19,6 +19,50 @@ const attributes: Attribute[] = ["race", "age", "gender"];
 const LEVEL_2_ENDPOINT =
   "https://us-central1-api-skinstric-ai.cloudfunctions.net/skinstricPhaseTwo";
 
+const response = await fetch(LEVEL_2_ENDPOINT, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    message:
+      "SUCCESS: You hit the Level 2 API. Image is a valid Base64 String.",
+    data: {
+      race: {
+        black: 0.11956584717786628,
+        white: 0.1280179046276461,
+        "southeast asian": 0.06297961651829671,
+        "south asian": 0.1425984353728242,
+        "latino hispanic": 0.0619650872094126,
+        "east asian": 0.2525825951799374,
+        "middle eastern": 0.23229411391401664,
+      },
+      age: {
+        "20-29": 0.031678993030692736,
+        "30-39": 0.14951751927400894,
+        "40-49": 0.21423285073736906,
+        "10-19": 0.060884420054723574,
+        "50-59": 0.14185781411091578,
+        "3-9": 0.11754071465957916,
+        "60-69": 0.0640062076182385,
+        "70+": 0.10014548458462194,
+        "0-2": 0.12013599592985022,
+      },
+      gender: {
+        male: 0.520499217733165,
+        female: 0.47950078226683496,
+      },
+    },
+  }),
+});
+
+if (!response.ok) {
+  throw new Error(`Level 2 request failed: ${response.status}`);
+}
+
+const data = await response.json();
+// Use `data` to update your results/state.
+
 function formatPercent(value: number): string {
   return `${(value * 100).toFixed(2)}%`;
 }
@@ -37,20 +81,25 @@ function SummaryCard({
   value,
   label,
   active = false,
+  onClick,
 }: {
   value: string;
   label: string;
   active?: boolean;
+  onClick: () => void;
 }) {
   return (
-    <div
-      className={`flex min-h-32 flex-col justify-between border-t border-black p-5 ${
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`flex min-h-32 flex-col justify-between border border-black p-5 ${
         active ? "bg-[#1b1b1b] text-white" : "bg-[#f2f2f4] text-[#1b1b1b]"
       }`}
     >
-      <p className="text-lg font-semibold capitalize">{value}</p>
-      <p className="text-sm font-semibold">{label}</p>
-    </div>
+      <span className="text-lg font-semibold capitalize">{value}</span>
+      <span className="text-sm font-semibold">{label}</span>
+    </button>
   );
 }
 
@@ -61,6 +110,7 @@ export default function DemographicsPage() {
   );
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [activeAttribute, setActiveAttribute] = useState<Attribute>("race");
 
   useEffect(() => {
     async function loadDemographics() {
@@ -127,14 +177,9 @@ export default function DemographicsPage() {
     );
   }
 
-  const topRace = getTopPrediction(results.race);
-  const topAge = getTopPrediction(results.age);
-  const topGender = getTopPrediction(results.gender);
-
-  const confidence =
-    topRace && Number.isFinite(topRace[1])
-      ? Math.min(1, Math.max(0, topRace[1]))
-      : 0;
+  const scores = results[activeAttribute];
+  const selectedLabel = selected[activeAttribute];
+  const confidence = selectedLabel ? (scores[selectedLabel] ?? 0) : 0;
 
   return (
     <main className="flex min-h-screen flex-col bg-white px-6 py-6 text-[#1b1b1b] sm:px-10 lg:px-16">
@@ -171,9 +216,15 @@ export default function DemographicsPage() {
       >
         {/* Summary cards */}
         <div className="flex flex-col gap-4">
-          <SummaryCard value={selected.race ?? "—"} label="RACE" active />
-          <SummaryCard value={selected.age ?? "—"} label="AGE" />
-          <SummaryCard value={selected.gender ?? "—"} label="SEX" />
+          {attributes.map((attribute) => (
+            <SummaryCard
+              key={attribute}
+              label={attribute.toUpperCase()}
+              value={selected[attribute] ?? "—"}
+              active={activeAttribute === attribute}
+              onClick={() => setActiveAttribute(attribute)}
+            />
+          ))}
         </div>
 
         {/* Confidence graphic */}
