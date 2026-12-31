@@ -6,7 +6,6 @@ import { useRef, useState } from "react";
 import { LoadingState } from "../components/LoadingState";
 import type { ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
-import CameraCapturePage from "../camera/CameraCapturePage";
 
 type PhaseTwoResponse = {
   message: string;
@@ -166,7 +165,7 @@ export default function ResultPage() {
                     type="button"
                     onClick={() => {
                       setIsLoading(true);
-                      router.push(CameraCapturePage);
+                      router.push("/camera");
                     }}
                     className="bg-black px-4 py-2 text-sm text-white"
                   >

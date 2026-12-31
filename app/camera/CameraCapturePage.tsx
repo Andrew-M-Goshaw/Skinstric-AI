@@ -1,7 +1,10 @@
 "use client";
 
 // This is just the camera UI-state skeleton
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import CameraPermissionsState from "./CameraPermissionsState";
+import AnalysisOverlay from "./AnalysisOverlay";
+import { useRouter } from "next/navigation";
 
 type CaptureState =
   | "requesting-permission"
@@ -17,6 +20,7 @@ export default function CameraCapturePage() {
   const [state, setState] = useState<CaptureState>("requesting-permission");
   const [photo, setPhoto] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const router = useRouter();
 
   async function startCamera() {
     setState("starting-camera");
@@ -37,10 +41,14 @@ export default function CameraCapturePage() {
       }
     } catch {
       setErrorMessage(
-        "Camera access was blocked or no camera is available. Check your browser permissions and try again."
+        "Camera access was blocked or no camera is available. Check your browser permissions and try again.",
       );
       setState("error");
     }
+  }
+
+  function usePhoto() {
+    setState("analyzing");
   }
 
   function capturePhoto() {
@@ -65,21 +73,33 @@ export default function CameraCapturePage() {
   }
 
   useEffect(() => {
+    const video = videoRef.current;
+
     return () => {
-      // Stop the camera when leaving the page or unmounting.
+      if (video) {
+        video.srcObject = null;
+      }
+
+      // Also stop the camera tracks when the component unmounts.
       streamRef.current?.getTracks().forEach((track) => track.stop());
     };
   }, []);
 
   return (
     <main>
-      {state === "requesting-permission" && (
-        <button onClick={startCamera}>Allow AI to scan your face</button>
+      {(state === "requesting-permission" ||
+        state === "starting-camera" ||
+        state === "error") && (
+        <CameraPermissionsState
+          state={state}
+          errorMessage={errorMessage}
+          onRetry={startCamera}
+        />
       )}
 
-      {state === "starting-camera" && <p>Starting camera…</p>}
+      {state === "analyzing" && <AnalysisOverlay />}
 
-      {(state === "live" || state === "reviewing" || state === "analyzing") && (
+      {(state === "live" || state === "reviewing") && (
         <video
           ref={videoRef}
           autoPlay
@@ -90,26 +110,21 @@ export default function CameraCapturePage() {
       )}
 
       {state === "live" && (
-        <button onClick={capturePhoto}>Take picture</button>
+        <button type="button" onClick={capturePhoto}>
+          Take picture
+        </button>
       )}
 
       {state === "reviewing" && photo && (
         <section>
           <img src={photo} alt="Captured preview" />
           <p>Great shot!</p>
-          <button onClick={retakePhoto}>Retake</button>
-          <button onClick={() => {/* call shared analysis function */}}>
+          <button type="button" onClick={retakePhoto}>
+            Retake
+          </button>
+          <button type="button" onClick={usePhoto}>
             Use this photo
           </button>
-        </section>
-      )}
-
-      {state === "analyzing" && <p>Analyzing image…</p>}
-
-      {state === "error" && (
-        <section role="alert">
-          <p>{errorMessage}</p>
-          <button onClick={startCamera}>Try again</button>
         </section>
       )}
     </main>
