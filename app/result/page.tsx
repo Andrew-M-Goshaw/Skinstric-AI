@@ -5,8 +5,7 @@ import PageLayout from "../components/PageLayout";
 import { useRef, useState } from "react";
 import { LoadingState } from "../components/LoadingState";
 import type { ChangeEvent } from "react";
-
-
+import { useRouter } from "next/navigation";
 
 type PhaseTwoResponse = {
   message: string;
@@ -23,6 +22,7 @@ export default function ResultPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [apiResponse, setApiResponse] = useState<Response | null>(null);
+  const router = useRouter();
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -63,13 +63,16 @@ export default function ResultPage() {
         reader.readAsDataURL(file);
       });
 
-      const response = await fetch("https://us-central-api-skinstric-ai.cloudfunctions.net/skinstricPhaseTwo", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        "https://us-central1-api-skinstric-ai.cloudfunctions.net/skinstricPhaseTwo",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ image }),
         },
-        body: JSON.stringify({ image }),
-      });
+      );
 
       if (!response.ok) {
         throw new Error(`API request failed (${response.status}).`);
@@ -82,6 +85,24 @@ export default function ResultPage() {
     } finally {
       setIsLoading(false);
     }
+
+    const imageDataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          resolve(reader.result);
+        } else {
+          reject(new Error("Could not read the image."));
+        }
+      };
+
+      reader.onerror = () => reject(new Error("Could not read the image."));
+      reader.readAsDataURL(file);
+    });
+
+    sessionStorage.setItem("uploadedImage", imageDataUrl);
+    router.push("/select");
   }
 
   return (
@@ -158,8 +179,6 @@ export default function ResultPage() {
             {isLoading && <LoadingState message="Analyzing your image..." />}
 
             {error && <p role="alert">{error}</p>}
-
-            {apiResponse && <pre>{JSON.stringify(apiResponse, null, 2)}</pre>}
           </div>
         </section>
       </div>

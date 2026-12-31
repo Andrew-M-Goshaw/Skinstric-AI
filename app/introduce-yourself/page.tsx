@@ -52,6 +52,7 @@ export default function IntroduceYourselfPage() {
       }
 
       setSuccessMessage(data.success);
+      setIsSuccess(true);
     } catch (err) {
       setError(
         err instanceof Error
@@ -120,9 +121,7 @@ export default function IntroduceYourselfPage() {
               Back
             </button>
 
-            <button type="button" onClick={handleProceed}>
-              Proceed
-            </button>
+            <Link href="/result">Proceed</Link>
           </section>
         ) : (
           <form
