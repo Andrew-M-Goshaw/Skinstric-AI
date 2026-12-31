@@ -16,14 +16,17 @@ type Attribute = keyof DemographicResults;
 const attributes: Attribute[] = ["race", "age", "gender"];
 
 // Replace with the exact URL from your API instructions.
-const LEVEL_2_ENDPOINT = "REPLACE_WITH_LEVEL_2_ENDPOINT";
+const LEVEL_2_ENDPOINT =
+  "https://us-central1-api-skinstric-ai.cloudfunctions.net/skinstricPhaseTwo";
 
 function formatPercent(value: number): string {
   return `${(value * 100).toFixed(2)}%`;
 }
 
 function getSortedPredictions(scores: Scores) {
-  return Object.entries(scores).sort(([, scoreA], [, scoreB]) => scoreB - scoreA);
+  return Object.entries(scores).sort(
+    ([, scoreA], [, scoreB]) => scoreB - scoreA,
+  );
 }
 
 function getTopPrediction(scores: Scores): [string, number] | undefined {
@@ -62,37 +65,13 @@ export default function DemographicsPage() {
   useEffect(() => {
     async function loadDemographics() {
       try {
-        const uploadedImage = sessionStorage.getItem("uploadedImage");
+        const saved = sessionStorage.getItem("demographicsResults");
 
-        if (!uploadedImage) {
-          throw new Error(
-            "No uploaded image was found. Return to the upload step and try again.",
-          );
+        if (!saved) {
+          throw new Error("No results found. Please upload an image again.");
         }
 
-        if (LEVEL_2_ENDPOINT.startsWith("REPLACE_")) {
-          throw new Error(
-            "Set LEVEL_2_ENDPOINT to the Level 2 API URL before testing this page.",
-          );
-        }
-
-        // Adjust this body to match the API's required request format.
-        const response = await fetch(LEVEL_2_ENDPOINT, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ image: uploadedImage }),
-        });
-
-        if (!response.ok) {
-          throw new Error(`The demographics request failed (${response.status}).`);
-        }
-
-        const payload = await response.json();
-
-        // Adjust this mapping if the API wraps its results differently.
-        const data = payload.data ?? payload;
+        const data = JSON.parse(saved);
 
         if (!data.race || !data.age || !data.gender) {
           throw new Error(
@@ -192,11 +171,7 @@ export default function DemographicsPage() {
       >
         {/* Summary cards */}
         <div className="flex flex-col gap-4">
-          <SummaryCard
-            value={selected.race ?? "—"}
-            label="RACE"
-            active
-          />
+          <SummaryCard value={selected.race ?? "—"} label="RACE" active />
           <SummaryCard value={selected.age ?? "—"} label="AGE" />
           <SummaryCard value={selected.gender ?? "—"} label="SEX" />
         </div>

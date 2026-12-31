@@ -78,31 +78,18 @@ export default function ResultPage() {
         throw new Error(`API request failed (${response.status}).`);
       }
 
-      const data: Response = await response.json();
-      setApiResponse(data);
+      const payload: PhaseTwoResponse = await response.json();
+      sessionStorage.setItem(
+        "demographicsResults",
+        JSON.stringify(payload.data),
+      );
+
+      router.push("/select");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setIsLoading(false);
     }
-
-    const imageDataUrl = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-
-      reader.onload = () => {
-        if (typeof reader.result === "string") {
-          resolve(reader.result);
-        } else {
-          reject(new Error("Could not read the image."));
-        }
-      };
-
-      reader.onerror = () => reject(new Error("Could not read the image."));
-      reader.readAsDataURL(file);
-    });
-
-    sessionStorage.setItem("uploadedImage", imageDataUrl);
-    router.push("/select");
   }
 
   return (

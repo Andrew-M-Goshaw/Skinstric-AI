@@ -1,6 +1,12 @@
 import Link from "next/link";
 
-const categories = [
+type Category = {
+  label: string;
+  href?: string;
+  active: boolean;
+};
+
+const categories: Category[] = [
   { label: "DEMOGRAPHICS", href: "/demographics", active: true },
   { label: "SKIN TYPE DETAILS", active: false },
   { label: "COSMETIC CONCERNS", active: false },
@@ -45,22 +51,22 @@ export default function SelectPage() {
           {categories.map((category) => {
             const diamondClasses =
               "flex aspect-square w-[min(34vw,190px)] rotate-45 items-center justify-center bg-[#f3f3f5] transition-colors hover:bg-[#d9dadd] sm:w-[min(25vw,270px)]";
+
             const labelClasses =
               "block -rotate-45 px-3 text-center text-xs font-semibold leading-5 sm:text-base lg:text-lg";
 
-            if (category.active) {
+            if (category.href) {
               return (
                 <Link
                   key={category.label}
                   href={category.href}
                   className={`${diamondClasses} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black`}
-                  aria-label="View demographics"
+                  aria-label={`View ${category.label.toLowerCase()}`}
                 >
                   <span className={labelClasses}>{category.label}</span>
                 </Link>
               );
             }
-
             return (
               <button
                 key={category.label}
