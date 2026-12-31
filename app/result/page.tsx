@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { LoadingState } from "../components/LoadingState";
 import type { ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
+import CameraCapturePage from "../camera/CameraCapturePage";
 
 type PhaseTwoResponse = {
   message: string;
@@ -110,118 +111,108 @@ export default function ResultPage() {
           </p>
         </div>
 
-       <section
-  aria-label="Photo options"
-  className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-12 sm:grid-cols-2 sm:gap-8"
->
-  {/* Camera option */}
-  <div className="flex flex-col items-center text-center">
-    <div className="mb-6 flex h-56 w-56 rotate-45 items-center justify-center border border-dashed sm:h-64 sm:w-64">
-      <div className="-rotate-45">
-        <span className="text-4xl" aria-hidden="true">
-          ◉
-        </span>
+        <section
+          aria-label="Photo options"
+          className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-12 sm:grid-cols-2 sm:gap-8"
+        >
+          {/* Camera option */}
+          <div className="flex flex-col items-center text-center">
+            <button
+              type="button"
+              aria-label="Start camera analysis"
+              onClick={() => setShowCameraModal(true)}
+              className="mb-6 flex h-56 w-56 cursor-pointer rotate-45 items-center justify-center border border-dashed sm:h-64 sm:w-64"
+            >
+              <span className="-rotate-45 text-4xl" aria-hidden="true">
+                ◉
+              </span>
+            </button>
+
+            <h2 className="text-lg font-medium">
+              Allow AI to access your camera.
+            </h2>
+            <p className="mt-2 max-w-xs text-sm leading-6">
+              Your camera is used to capture a photo for the scan.
+            </p>
+          </div>
+
+          {/* Modal */}
+          {showCameraModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="camera-modal-title"
+                className="w-full max-w-md bg-white p-8"
+              >
+                <h2 id="camera-modal-title" className="text-xl font-medium">
+                  Allow AI to access your camera?
+                </h2>
+
+                <p className="mt-3 text-sm">
+                  Your camera is used to capture a photo for the scan.
+                </p>
+
+                <div className="mt-6 flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowCameraModal(false)}
+                    className="border px-4 py-2 text-sm"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsLoading(true);
+                      router.push(CameraCapturePage);
+                    }}
+                    className="bg-black px-4 py-2 text-sm text-white"
+                  >
+                    Yes, continue
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Gallery option */}
+          <div className="flex flex-col items-center text-center">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+
+            <button
+              type="button"
+              aria-label="Choose a photo from your gallery"
+              onClick={() => fileInputRef.current?.click()}
+              className="mb-6 flex h-56 w-56 rotate-45 items-center justify-center border border-dashed sm:h-64 sm:w-64"
+            >
+              <span className="-rotate-45 text-4xl" aria-hidden="true">
+                ▧
+              </span>
+            </button>
+
+            <h2 className="text-lg font-medium">Gallery access</h2>
+            <p className="mt-2 max-w-xs text-sm leading-6">
+              Choose an existing photo to analyze.
+            </p>
+
+            {selectedFile && (
+              <p className="mt-3 text-sm">Selected: {selectedFile.name}</p>
+            )}
+
+            {isLoading && <LoadingState message="Analyzing your image..." />}
+
+            {error && <p role="alert">{error}</p>}
+          </div>
+        </section>
       </div>
-    </div>
-
-    <h2 className="text-lg font-medium">
-      Allow AI to access your camera.
-    </h2>
-
-    <p className="mt-2 max-w-xs text-sm leading-6">
-      Your camera is used to capture a photo for the scan.
-    </p>
-
-    <button
-      type="button"
-      onClick={() => setShowCameraModal(true)}
-    >
-      Allow AI to scan your face
-    </button>
-  </div>
-
-  {/* Modal is a sibling of the camera option, still inside the section */}
-  {showCameraModal && (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={() => setShowCameraModal(false)}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="camera-modal-title"
-        className="w-full max-w-md bg-white p-8"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <h2 id="camera-modal-title" className="text-xl font-medium">
-          Allow AI to access your camera
-        </h2>
-
-        <p className="mt-3 text-sm">
-          Your camera is used to capture a photo for the scan.
-        </p>
-
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={() => setShowCameraModal(false)}
-            className="border px-4 py-2 text-sm"
-          >
-            Cancel
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowCameraModal(false)}
-            className="bg-black px-4 py-2 text-sm text-white"
-          >
-            Allow camera
-          </button>
-        </div>
-      </div>
-    </div>
-  )}
-
-  {/* Gallery option */}
-  <div className="flex flex-col items-center text-center">
-    <input
-      ref={fileInputRef}
-      type="file"
-      accept="image/*"
-      className="hidden"
-      onChange={handleFileChange}
-    />
-
-    <button
-      type="button"
-      aria-label="Choose a photo from your gallery"
-      onClick={() => fileInputRef.current?.click()}
-      className="mb-6 flex h-56 w-56 rotate-45 items-center justify-center border border-dashed sm:h-64 sm:w-64"
-    >
-      <span className="-rotate-45 text-4xl" aria-hidden="true">
-        ▧
-      </span>
-    </button>
-
-    <h2 className="text-lg font-medium">Gallery access</h2>
-
-    <p className="mt-2 max-w-xs text-sm leading-6">
-      Choose an existing photo to analyze.
-    </p>
-
-    {selectedFile && (
-      <p className="mt-3 text-sm">Selected: {selectedFile.name}</p>
-    )}
-
-    {isLoading && (
-      <LoadingState message="Analyzing your image..." />
-    )}
-
-    {error && <p role="alert">{error}</p>}
-  </div>
-</section>
-
-      
 
       {/* Bottom navigation */}
       <footer className="pt-6">
