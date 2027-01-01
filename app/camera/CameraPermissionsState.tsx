@@ -36,13 +36,13 @@ export default function CameraPermissionsState({
             : "We need camera access to take your photo."}
         </p>
 
-        {isError && (
+        {(state === "requesting-permission" || isError) && (
           <button
             type="button"
             onClick={onRetry}
             className="mt-5 rounded-full bg-white px-5 py-2 text-black hover:bg-white/90"
           >
-            Try again
+            {isError ? "Try again" : "Enable camera"}
           </button>
         )}
       </div>

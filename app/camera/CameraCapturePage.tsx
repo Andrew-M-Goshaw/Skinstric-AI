@@ -34,11 +34,7 @@ export default function CameraCapturePage() {
 
       streamRef.current = stream;
 
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-        setState("live");
-      }
+      setState("live");
     } catch {
       setErrorMessage(
         "Camera access was blocked or no camera is available. Check your browser permissions and try again.",
@@ -47,8 +43,47 @@ export default function CameraCapturePage() {
     }
   }
 
-  function usePhoto() {
+  useEffect(() => {
+    if (state === "live" && videoRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+    }
+  }, [state]);
+
+  async function usePhoto() {
+    if (!photo) return;
+
+    setErrorMessage("");
     setState("analyzing");
+
+    try {
+      const image = photo.split(",")[1];
+      const response = await fetch(
+        "https://us-central1-api-skinstric-ai.cloudfunctions.net/skinstricPhaseTwo",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image }),
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Analysis failed. Try again.");
+      }
+
+      const payload = await response.json();
+
+      sessionStorage.setItem(
+        "demographicsResults",
+        JSON.stringify(payload.data),
+      );
+
+      router.push("/select");
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Analysis failed.",
+      );
+      setState("reviewing");
+    }
   }
 
   function capturePhoto() {
@@ -86,7 +121,7 @@ export default function CameraCapturePage() {
   }, []);
 
   return (
-    <main>
+    <main className="fixed inset-0 overflow-hidden bg-#blue-900">
       {(state === "requesting-permission" ||
         state === "starting-camera" ||
         state === "error") && (
@@ -102,23 +137,32 @@ export default function CameraCapturePage() {
       {(state === "live" || state === "reviewing") && (
         <video
           ref={videoRef}
+          hidden={state !== "live"}
           autoPlay
           muted
           playsInline
           aria-label="Camera preview"
+          className="absolute inset-0 h-full w-full object-cover"
         />
       )}
-
-      {state === "live" && (
-        <button type="button" onClick={capturePhoto}>
-          Take picture
-        </button>
-      )}
+      <div className="absolute inset-x-0 bottom-8 flex justify-center">
+        {state === "live" && (
+          <button
+            type="button"
+            onClick={capturePhoto}
+            aria-label="Take picture"
+            className="absolute bottom-10 left-1/2 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-4 border-white bg-white/20 shadow-lg backdrop-blur-sm transition hover:scale-105 active:scale-95"
+          >
+            <span className="h-14 w-14 rounded-full bg-white" />
+          </button>
+        )}
+      </div>
 
       {state === "reviewing" && photo && (
         <section>
           <img src={photo} alt="Captured preview" />
           <p>Great shot!</p>
+          {errorMessage && <p role="alert">{errorMessage}</p>}
           <button type="button" onClick={retakePhoto}>
             Retake
           </button>

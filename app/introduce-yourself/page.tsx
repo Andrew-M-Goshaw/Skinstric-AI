@@ -20,9 +20,9 @@ export default function IntroduceYourselfPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+  const MIN_LOADING_MS = 3000;
 
   async function submitNameAndLocation() {
-    setIsLoading(true);
     setError("");
 
     try {
@@ -45,8 +45,6 @@ export default function IntroduceYourselfPage() {
         throw new Error(`Request failed (${response.status})`);
       }
 
-      // const data: { SUCCESS?: string } = await response.json();
-
       if (!data.success) {
         throw new Error("The API response did not include SUCCESS.");
       }
@@ -59,6 +57,18 @@ export default function IntroduceYourselfPage() {
           ? err.message
           : "Something went wrong. Please try again.",
       );
+    }
+  }
+
+  async function submit() {
+    setIsLoading(true);
+
+    const minimumTime = new Promise<void>((resolve) =>
+      setTimeout(resolve, MIN_LOADING_MS),
+    );
+
+    try {
+      await Promise.all([submitNameAndLocation(), minimumTime]);
     } finally {
       setIsLoading(false);
     }
@@ -77,13 +87,8 @@ export default function IntroduceYourselfPage() {
       setStep("location");
       return;
     }
-    void submitNameAndLocation();
+    void submit();
   }
-  function handleProceed() {
-    // TODO: Navigate to the next step when it’s ready.
-  }
-  // Next step: send name and location to your API.
-  console.log({ name, location });
 
   return (
     <main className="relative min-h-[calc(100svh-64px)] m-8 overflow-hidden bg-white max-[600px]:min-h-[calc(100svh-24px)] max-[600px]:m-3">
@@ -103,33 +108,33 @@ export default function IntroduceYourselfPage() {
 
       <>
         {isLoading ? (
-          <LoadingState message="Processing your details..." />
-        ) : isSuccess ? (
-          <section>
-            <p>Thank you! Proceed for the next step</p>
-            {/* Optional: display the API confirmation while testing */}
-            <p>{successMessage}</p>
+  <section className="flex min-h-screen flex-col items-center justify-center text-center">
+    <LoadingState message="Processing your details..." />
+  </section>
+) : isSuccess ? (
+  <section className="flex min-h-screen flex-col items-center justify-center text-center">
+    <p className="text-2xl font-semibold text-[#1A1B1C] tracking-wide">
+      Thank you! Proceed for the next step
+    </p>
+    <p className="mt-2 text-base text-gray-600">{successMessage}</p>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsSuccess(false);
-                setSuccessMessage("");
-                setStep("location");
-              }}
-            >
-              Back
-            </button>
-
-            <Link href="/result">Proceed</Link>
-          </section>
+    <Link
+      href="/result"
+      aria-label="Proceed to the next page"
+      className="relative mt-10 flex h-32 w-32 rotate-45 items-center justify-center rounded-md border-2 border-black"
+    >
+      <span className="-rotate-45 whitespace-nowrap font-semibold text-black">
+        PROCEED
+      </span>
+    </Link>
+  </section>
         ) : (
           <form
             className="absolute top-1/2 left-1/2 flex w-[min(488px,80vw)] -translate-x-1/2 -translate-y-1/2 flex-col items-center"
             onSubmit={handleSubmit}
           >
             <label
-              className="order-2 text-[clamp(24px,3vw,36px)] tracking-[-0.06em] text-center underline underline-offset-4"
+              className="order-2 text-[clamp(24px,3vw,36px)] tracking-[-0.06em] text-center"
               htmlFor="intro-input"
             >
               {prompt}
@@ -139,7 +144,7 @@ export default function IntroduceYourselfPage() {
             </span>
             <input
               id="intro-input"
-              className="order-3 w-[min(360px,80vw)] mt-3 p-2 border-0 border-b border-[#aaa] outline-none bg-transparent text-base text-center"
+              className="order-3 w-[min(360px,80vw)] mt-3 p-2 border-0 border-b border-[#aaa] outline-none bg-transparent text-base text-center text-black placeholder:text-[#ccc]"
               type="text"
               value={value}
               onChange={(event) => {
@@ -157,6 +162,7 @@ export default function IntroduceYourselfPage() {
         )}
       </>
 
+      {/* back button */}
       <Link
         className="absolute bottom-[3.5%] left-14 flex items-cetner gap-7"
         href={step === "location" ? "#" : "/"}
@@ -168,7 +174,19 @@ export default function IntroduceYourselfPage() {
         }}
       >
         <span className="grid size-8 rotate-45 place-items-center border border-[#222]">
-          <span className="-rotate-45 text-[20px] leading-none">◀</span>
+          <svg
+            className="-rotate-45 -scale-x-100"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+          >
+            <path
+              d="M3 1.5 14 8 3 14.5z"
+              fill="currentColor"
+              transform="translate(1 0)"
+            />
+          </svg>
         </span>
         <span>BACK</span>
       </Link>

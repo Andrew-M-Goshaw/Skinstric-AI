@@ -18,16 +18,30 @@ export default function HomePage() {
       </div>
 
       {/* Hero title and section */}
-      <h1 className="absolute top-1/2 left-1/2 w-[min(680px,80vw)] m-0 -translate-x-1/2 -translate-y-1/2 text-[clamp(56px,8vw,128px)] font-light leading-[0.94] tracking-[-0.07em] text-center">
+      <h1 className="absolute top-1/2 left-1/2 w-[min(680px,80vw)] m-0 -translate-x-1/2 -translate-y-1/2 text-[clamp(56px,8vw,128px)] font-inter font-normal leading-[0.94] tracking-[-0.07em] text-center">
         Sophisticated
         <br />
         skincare
       </h1>
+      <p className="absolute top-[calc(44%+140px)] left-1/2 w-[min(680px,80vw)] -translate-x-1/2 text-center text-base text-gray-500 lg:top-[calc(40%+220px)]">
+        Skinstric developed an A.I. <br /> that creates a highly-personalized
+        routine <br /> tailored to what your skin needs.
+      </p>
 
-      {/* Fix CSS for this later - Discover and Test Buttons */}
-      <Link className="side-action discover-action" href="#discover">
+      <Link
+        className="side-action cursor-not-allowed discover-action"
+        href="#discover"
+      >
         <span className="grid size-8 rotate-45 place-items-center border border-[#222]">
-          <span className="-rotate-45 text-[20px] leading-none">◀</span>
+          <svg
+            className="-rotate-45 -scale-x-100"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+          >
+            <path d="M3 1.5 14 8 3 14.5z" fill="currentColor" transform="translate(1 0)" />
+          </svg>
         </span>
         <span>DISCOVER A.I.</span>
       </Link>
@@ -35,7 +49,15 @@ export default function HomePage() {
       <Link className="side-action test-action" href="/introduce-yourself">
         <span>TAKE TEST</span>
         <span className="grid size-8 rotate-45 place-items-center border border-[#222]">
-          <span className="-rotate-45 text-[20px] leading-none">▶</span>
+          <svg
+            className="-rotate-45"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+          >
+            <path d="M3 1.5 14 8 3 14.5z" fill="currentColor" transform="translate(1 0)" />
+          </svg>
         </span>
       </Link>
 

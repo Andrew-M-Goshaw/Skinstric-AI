@@ -45,37 +45,46 @@ export default function SelectPage() {
       {/* Category menu */}
       <nav
         aria-label="Analysis categories"
-        className="my-auto flex justify-center py-12"
+        className="mx-auto flex justify-center py-12"
       >
-        <div className="grid grid-cols-2 gap-2 sm:gap-3">
+        <div className="grid grid-cols-2 gap-6 sm:gap-10">
           {categories.map((category) => {
-            const diamondClasses =
-              "flex aspect-square w-[min(34vw,190px)] rotate-45 items-center justify-center bg-[#f3f3f5] transition-colors hover:bg-[#d9dadd] sm:w-[min(25vw,270px)]";
+            const tileContent = (
+              <>
+                {/* Rotate the background only; keep the label upright */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-[10%] rotate-45 bg-[#f3f3f5] transition-colors group-hover:bg-[#d9dadd]"
+                />
 
-            const labelClasses =
-              "block -rotate-45 px-3 text-center text-xs font-semibold leading-5 sm:text-base lg:text-lg";
+                <span className="relative z-10 block px-3 text-center text-xs font-semibold leading-5 text-gray-900 sm:text-base lg:text-lg">
+                  {category.label}
+                </span>
+              </>
+            );
 
             if (category.href) {
               return (
                 <Link
                   key={category.label}
                   href={category.href}
-                  className={`${diamondClasses} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black`}
                   aria-label={`View ${category.label.toLowerCase()}`}
+                  className="group relative flex aspect-square w-[min(34vw,190px)] items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black sm:w-[min(25vw,270px)]"
                 >
-                  <span className={labelClasses}>{category.label}</span>
+                  {tileContent}
                 </Link>
               );
             }
+
             return (
               <button
                 key={category.label}
                 type="button"
                 disabled
-                className={`${diamondClasses} cursor-not-allowed text-gray-500`}
                 aria-label={`${category.label}, coming soon`}
+                className="group relative flex aspect-square w-[min(34vw,190px)] cursor-not-allowed items-center justify-center sm:w-[min(25vw,270px)]"
               >
-                <span className={labelClasses}>{category.label}</span>
+                {tileContent}
               </button>
             );
           })}

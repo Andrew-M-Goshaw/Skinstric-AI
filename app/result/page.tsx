@@ -112,7 +112,7 @@ export default function ResultPage() {
 
         <section
           aria-label="Photo options"
-          className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-12 sm:grid-cols-2 sm:gap-8"
+          className="mt-20 mx-auto grid w-full max-w-4xl grid-cols-1 gap-12 sm:grid-cols-2 sm:gap-8"
         >
           {/* Camera option */}
           <div className="flex flex-col items-center text-center">
@@ -120,14 +120,14 @@ export default function ResultPage() {
               type="button"
               aria-label="Start camera analysis"
               onClick={() => setShowCameraModal(true)}
-              className="mb-6 flex h-56 w-56 cursor-pointer rotate-45 items-center justify-center border border-dashed sm:h-64 sm:w-64"
+              className="mb-6 flex h-56 w-56 cursor-pointer rotate-45 items-center justify-center border border-dashed sm:h-60 sm:w-60"
             >
               <span className="-rotate-45 text-4xl" aria-hidden="true">
-                ◉
+                <img src="/camera-icon.webp" alt="Camera icon" />
               </span>
             </button>
 
-            <h2 className="text-lg font-medium">
+            <h2 className="mt-10 text-lg font-medium">
               Allow AI to access your camera.
             </h2>
             <p className="mt-2 max-w-xs text-sm leading-6">
@@ -190,14 +190,14 @@ export default function ResultPage() {
               type="button"
               aria-label="Choose a photo from your gallery"
               onClick={() => fileInputRef.current?.click()}
-              className="mb-6 flex h-56 w-56 rotate-45 items-center justify-center border border-dashed sm:h-64 sm:w-64"
+              className="cursor-pointer mb-6 flex h-56 w-56 rotate-45 items-center justify-center border border-dashed sm:h-60 sm:w-60"
             >
               <span className="-rotate-45 text-4xl" aria-hidden="true">
-                ▧
+                <img src="/gallery-icon.webp" alt="Camera icon" />
               </span>
             </button>
 
-            <h2 className="text-lg font-medium">Gallery access</h2>
+            <h2 className=" mt-10 text-lg font-medium">Gallery access</h2>
             <p className="mt-2 max-w-xs text-sm leading-6">
               Choose an existing photo to analyze.
             </p>
