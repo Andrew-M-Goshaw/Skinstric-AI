@@ -114,34 +114,18 @@ export default function ResultPage() {
           aria-label="Photo options"
           className="mt-20 mx-auto grid w-full max-w-4xl grid-cols-1 gap-12 sm:grid-cols-2 sm:gap-8"
         >
-          <div className="flex flex-wrap items-center justify-center gap-16">
-            {/* Camera option */}
-            <div className="relative grid h-56 w-56 place-items-center">
-              <div
-                data-border="camera"
-                className="pointer-events-none absolute inset-0 rotate-45 border border-dashed"
-              />
-              <div
-                data-border="camera"
-                className="pointer-events-none absolute inset-2 rotate-45 border border-dashed"
-              />
-              <div
-                data-border="camera"
-                className="pointer-events-none absolute inset-4 rotate-45 border border-dashed"
-              />
-
-              <button
-                type="button"
-                onClick={() => setShowCameraModal(true)}
-                className="relative z-10 grid h-full w-full place-items-center"
-              >
-                <img
-                  src="/camera-icon.webp"
-                  alt="Use camera"
-                  className="h-12 w-12"
-                />
-              </button>
-            </div>
+          {/* Camera option */}
+          <div className="flex flex-col items-center text-center">
+            <button
+              type="button"
+              aria-label="Start camera analysis"
+              onClick={() => setShowCameraModal(true)}
+              className="mb-6 flex h-56 w-56 cursor-pointer rotate-45 items-center justify-center border border-dashed sm:h-60 sm:w-60"
+            >
+              <span className="-rotate-45 text-4xl" aria-hidden="true">
+                <img src="/camera-icon.webp" alt="Camera icon" />
+              </span>
+            </button>
 
             <h2 className="mt-10 text-lg font-medium">
               Allow AI to access your camera.
@@ -193,45 +177,39 @@ export default function ResultPage() {
           )}
 
           {/* Gallery option */}
-          <div className="relative grid h-56 w-56 place-items-center">
-            <div
-              data-border="gallery"
-              className="pointer-events-none absolute inset-0 rotate-45 border border-dashed"
-            />
-            <div
-              data-border="gallery"
-              className="pointer-events-none absolute inset-2 rotate-45 border border-dashed"
-            />
-            <div
-              data-border="gallery"
-              className="pointer-events-none absolute inset-4 rotate-45 border border-dashed"
+          <div className="flex flex-col items-center text-center">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleFileChange}
             />
 
             <button
               type="button"
+              aria-label="Choose a photo from your gallery"
               onClick={() => fileInputRef.current?.click()}
-              className="relative z-10 grid h-full w-full place-items-center"
+              className="cursor-pointer mb-6 flex h-56 w-56 rotate-45 items-center justify-center border border-dashed sm:h-60 sm:w-60"
             >
-              <img
-                src="/gallery-icon.webp"
-                alt="Choose from gallery"
-                className="h-12 w-12"
-              />
+              <span className="-rotate-45 text-4xl" aria-hidden="true">
+                <img src="/gallery-icon.webp" alt="Camera icon" />
+              </span>
             </button>
+
+            <h2 className=" mt-10 text-lg font-medium">Gallery access</h2>
+            <p className="mt-2 max-w-xs text-sm leading-6">
+              Choose an existing photo to analyze.
+            </p>
+
+            {selectedFile && (
+              <p className="mt-3 text-sm">Selected: {selectedFile.name}</p>
+            )}
+
+            {isLoading && <LoadingState message="Analyzing your image..." />}
+
+            {error && <p role="alert">{error}</p>}
           </div>
-
-          <h2 className=" mt-10 text-lg font-medium">Gallery access</h2>
-          <p className="mt-2 max-w-xs text-sm leading-6">
-            Choose an existing photo to analyze.
-          </p>
-
-          {selectedFile && (
-            <p className="mt-3 text-sm">Selected: {selectedFile.name}</p>
-          )}
-
-          {isLoading && <LoadingState message="Analyzing your image..." />}
-
-          {error && <p role="alert">{error}</p>}
         </section>
       </div>
 
