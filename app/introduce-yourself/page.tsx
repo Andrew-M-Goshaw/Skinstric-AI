@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import PageLayout from "../components/PageLayout";
 import { LoadingState } from "../components/LoadingState";
+import IntroduceYourselfAnimation from "../animations/IntroduceYourselfAnimation";
 
 type Step = "name" | "location";
 
@@ -97,37 +98,33 @@ export default function IntroduceYourselfPage() {
         TO START ANALYSIS
       </p>
       {/* Diamond */}
-      <div
-        className="absolute top-1/2 left-1/2 aspect-square w-[min(762px,70vw)] -translate-x-1/2 -translate-y-1/2 pointer-events-none border-2 border-dashed border-[#a0a4ab]"
-        aria-hidden="true"
-      >
-        <div className="inset-[10%] opacity-[0.45]"></div>
-        <div className="inset-[15%] opacity-30"></div>
-        <div className="inset-[20%] opacity-20"></div>
+      <div className="relative">
+        <IntroduceYourselfAnimation />
+        {/* Keep your existing introduce-yourself content here. */}
       </div>
 
       <>
         {isLoading ? (
-  <section className="flex min-h-screen flex-col items-center justify-center text-center">
-    <LoadingState message="Processing your details..." />
-  </section>
-) : isSuccess ? (
-  <section className="flex min-h-screen flex-col items-center justify-center text-center">
-    <p className="text-2xl font-semibold text-[#1A1B1C] tracking-wide">
-      Thank you! Proceed for the next step
-    </p>
-    <p className="mt-2 text-base text-gray-600">{successMessage}</p>
+          <section className="flex min-h-screen flex-col items-center justify-center text-center">
+            <LoadingState message="Processing your details..." />
+          </section>
+        ) : isSuccess ? (
+          <section className="flex min-h-screen flex-col items-center justify-center text-center">
+            <p className="text-2xl font-semibold text-[#1A1B1C] tracking-wide">
+              Thank you! Proceed for the next step
+            </p>
+            <p className="mt-2 text-base text-gray-600">{successMessage}</p>
 
-    <Link
-      href="/result"
-      aria-label="Proceed to the next page"
-      className="relative mt-10 flex h-32 w-32 rotate-45 items-center justify-center rounded-md border-2 border-black"
-    >
-      <span className="-rotate-45 whitespace-nowrap font-semibold text-black">
-        PROCEED
-      </span>
-    </Link>
-  </section>
+            <Link
+              href="/result"
+              aria-label="Proceed to the next page"
+              className="relative mt-10 flex h-32 w-32 rotate-45 items-center justify-center rounded-md border-2 border-black"
+            >
+              <span className="-rotate-45 whitespace-nowrap font-semibold text-black">
+                PROCEED
+              </span>
+            </Link>
+          </section>
         ) : (
           <form
             className="absolute top-1/2 left-1/2 flex w-[min(488px,80vw)] -translate-x-1/2 -translate-y-1/2 flex-col items-center"

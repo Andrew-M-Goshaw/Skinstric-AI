@@ -159,18 +159,50 @@ export default function CameraCapturePage() {
       </div>
 
       {state === "reviewing" && photo && (
-        <section>
-          <img src={photo} alt="Captured preview" />
-          <p>Great shot!</p>
-          {errorMessage && <p role="alert">{errorMessage}</p>}
-          <button type="button" onClick={retakePhoto}>
-            Retake
-          </button>
-          <button type="button" onClick={usePhoto}>
-            Use this photo
-          </button>
-        </section>
+  <section className="fixed inset-0 z-20 flex min-h-screen flex-col items-center justify-center bg-[#071426] px-5 py-8 text-white">
+    <div className="w-full max-w-2xl">
+      <p className="mb-2 text-center text-sm font-medium uppercase tracking-[0.2em] text-slate-300">
+        Photo review
+      </p>
+
+      <h1 className="mb-6 text-center text-3xl font-semibold">
+        Great shot!
+      </h1>
+
+      <div className="overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-2xl">
+        <img
+          src={photo}
+          alt="Captured preview"
+          className="block max-h-[60vh] w-full object-contain"
+        />
+      </div>
+
+      {errorMessage && (
+        <p role="alert" className="mt-4 text-center text-sm text-red-300">
+          {errorMessage}
+        </p>
       )}
+
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <button
+          type="button"
+          onClick={retakePhoto}
+          className="rounded-full border border-white/30 px-7 py-3 font-medium text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          Retake
+        </button>
+
+        <button
+          type="button"
+          onClick={usePhoto}
+          className="rounded-full bg-white px-7 py-3 font-semibold text-[#071426] transition hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          Use this photo
+        </button>
+      </div>
+    </div>
+  </section>
+)}
     </main>
   );
 }

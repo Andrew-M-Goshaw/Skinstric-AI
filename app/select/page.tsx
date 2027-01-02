@@ -45,19 +45,19 @@ export default function SelectPage() {
       {/* Category menu */}
       <nav
         aria-label="Analysis categories"
-        className="mx-auto flex justify-center py-12"
+        className="mx-auto flex justify-center py-12 flex-1 items-center"
       >
-        <div className="grid grid-cols-2 gap-6 sm:gap-10">
+        <div className="grid grid-cols-2 gap-2 rotate-45">
           {categories.map((category) => {
             const tileContent = (
               <>
                 {/* Rotate the background only; keep the label upright */}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-[10%] rotate-45 bg-[#f3f3f5] transition-colors group-hover:bg-[#d9dadd]"
+                  className="absolute inset-0 bg-[#f3f3f5] transition-colors group-hover:bg-[#d9dadd]"
                 />
 
-                <span className="relative z-10 block px-3 text-center text-xs font-semibold leading-5 text-gray-900 sm:text-base lg:text-lg">
+                <span className="relative z-10 block px-3 text-center text-xs font-semibold leading-5 text-gray-900 sm:text-base lg:text-lg -rotate-45">
                   {category.label}
                 </span>
               </>

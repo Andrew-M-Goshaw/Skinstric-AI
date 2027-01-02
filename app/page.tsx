@@ -1,11 +1,13 @@
 // app/page.tsx
 import Link from "next/link";
 import PageLayout from "./components/PageLayout";
+import HomeAnimation from "./animations/HomeAnimation";
 
 export default function HomePage() {
   return (
     <main className="relative min-h-[calc(100svh-64px)] m-8 overflow-hidden bg-white max-[600px]:min-h-[calc(100svh-24px)] max-[600px]:m-3">
       <PageLayout section="INTRO" />
+      <HomeAnimation />
 
       <div
         className="absolute inset-y-[18%] inset-x-0 pointer-events-none"
@@ -17,7 +19,7 @@ export default function HomePage() {
         <div className="absolute top-1/2 w-[602px] h-[602px] border-2 border-dashed border-[#a0a4ab] opacity-[0.55] -translate-y-1/2 rotate-45 -right-[470px]"></div>
       </div>
 
-      {/* Hero title and section */}
+      {/* Hero title and section
       <h1 className="absolute top-1/2 left-1/2 w-[min(680px,80vw)] m-0 -translate-x-1/2 -translate-y-1/2 text-[clamp(56px,8vw,128px)] font-inter font-normal leading-[0.94] tracking-[-0.07em] text-center">
         Sophisticated
         <br />
@@ -26,7 +28,7 @@ export default function HomePage() {
       <p className="absolute top-[calc(44%+140px)] left-1/2 w-[min(680px,80vw)] -translate-x-1/2 text-center text-base text-gray-500 lg:top-[calc(40%+220px)]">
         Skinstric developed an A.I. <br /> that creates a highly-personalized
         routine <br /> tailored to what your skin needs.
-      </p>
+      </p> */}
 
       <Link
         className="side-action cursor-not-allowed discover-action"
