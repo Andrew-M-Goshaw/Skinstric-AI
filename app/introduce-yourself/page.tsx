@@ -98,10 +98,7 @@ export default function IntroduceYourselfPage() {
         TO START ANALYSIS
       </p>
       {/* Diamond */}
-      <div className="relative">
         <IntroduceYourselfAnimation />
-        {/* Keep your existing introduce-yourself content here. */}
-      </div>
 
       <>
         {isLoading ? (
